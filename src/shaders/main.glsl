@@ -256,8 +256,9 @@ void vertex() {
 	BINORMAL = normalize((MODELVIEW_MATRIX * vec4(BINORMAL, 0.0)).xyz);
 	TANGENT = normalize((MODELVIEW_MATRIX * vec4(TANGENT, 0.0)).xyz);
 #if CURRENT_RENDERER != RENDERER_FORWARD_PLUS
-	// A NaN vertex is undefined and mobile GPUs draw it; a zero clip position gives its triangles zero area instead.
-	POSITION = hidden ? vec4(0.0) : PROJECTION_MATRIX * vec4(VERTEX, 1.0);
+	// A NaN vertex is undefined and mobile GPUs draw it. This one lies outside the depth range with w 0, so clipping
+	// leaves its triangles no area; vec4(0.0) is not clipped and divides 0 by 0.
+	POSITION = hidden ? vec4(0.0, 0.0, -1.0, 0.0) : PROJECTION_MATRIX * vec4(VERTEX, 1.0);
 #endif
 }
 )"
